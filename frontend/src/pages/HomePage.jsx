@@ -46,7 +46,7 @@ export default function HomePage() {
             Belanja Produk Modern dengan Pengalaman Cepat &amp; Aman
           </h1>
           <p className="mt-3 text-slate-300 text-sm sm:text-base">
-            Temukan pilihan elektronik, fashion, aksesoris, hingga perlengkapan rumah tangga terbaik dengan stok real-time.
+            Temukan pilihan elektronik, fashion, aksesoris, hingga perlengkapan rumah tangga terbaik dengan real-time.
           </p>
         </div>
       </div>
