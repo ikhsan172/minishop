@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MiniShop — Product Catalog & Cart
 
 Aplikasi web e-commerce modern **MiniShop** yang dibangun menggunakan **React.js + Vite + Tailwind CSS** pada frontend dan **Laravel REST API** pada backend.
@@ -104,3 +105,6 @@ Frontend berjalan di `http://localhost:5173` dan secara otomatis mem-proxy reque
 
 - Belum menggunakan autentikasi/login khusus untuk halaman Admin Dashboard (`/admin`) karena fokus pada alur katalog, cart, CRUD, dan checkout.
 - Pembayaran pada halaman checkout langsung mencatat status `completed` tanpa integrasi payment gateway eksternal.
+=======
+# minishop
+>>>>>>> a404e6f2fb69f6defca77bf0b883524ce49a83f7
