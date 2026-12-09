@@ -1,10 +1,34 @@
-import { Link, useLocation } from 'react-router-dom';
-import { CheckCircle2, ArrowLeft, Receipt } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { CheckCircle2, ArrowLeft, Receipt, Loader2 } from 'lucide-react';
+import { getOrder } from '../services/api';
 import { formatDate, formatRupiah } from '../utils/format';
 
 export default function OrderSuccessPage() {
   const location = useLocation();
-  const order = location.state?.order;
+  const [searchParams] = useSearchParams();
+  const orderIdParam = searchParams.get('order_id');
+
+  const [order, setOrder] = useState(location.state?.order || null);
+  const [loading, setLoading] = useState(!location.state?.order && Boolean(orderIdParam));
+
+  useEffect(() => {
+    if (!order && orderIdParam) {
+      getOrder(orderIdParam)
+        .then((data) => setOrder(data))
+        .catch(() => setOrder(null))
+        .finally(() => setLoading(false));
+    }
+  }, [order, orderIdParam]);
+
+  if (loading) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto" />
+        <p className="text-sm text-slate-500 mt-3">Memuat detail pesanan...</p>
+      </div>
+    );
+  }
 
   if (!order) {
     return (

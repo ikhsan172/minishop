@@ -28,6 +28,10 @@ export default function CartPage() {
 
       const order = await createOrder(payload);
       clearCart();
+      if (order.xendit_invoice_url) {
+        window.location.href = order.xendit_invoice_url;
+        return;
+      }
       navigate('/order-success', { state: { order } });
     } catch (err) {
       const msg =

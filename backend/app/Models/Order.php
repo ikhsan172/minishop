@@ -14,6 +14,9 @@ class Order extends Model
         'order_number',
         'total_amount',
         'status',
+        'xendit_invoice_id',
+        'xendit_invoice_url',
+        'payment_status',
     ];
 
     protected $casts = [

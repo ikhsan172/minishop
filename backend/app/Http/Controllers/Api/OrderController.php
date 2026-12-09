@@ -11,6 +11,7 @@ use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -92,14 +93,43 @@ class OrderController extends Controller
                 $product->decrement('stock', $quantity);
             }
 
+            $xenditSecretKey = config('services.xendit.secret_key');
+
             $order = Order::create([
                 'order_number' => 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6)),
                 'total_amount' => $totalAmount,
-                'status' => 'completed',
+                'status' => $xenditSecretKey ? 'pending' : 'completed',
+                'payment_status' => $xenditSecretKey ? 'pending' : 'paid',
             ]);
 
             foreach ($orderItemsData as $itemData) {
                 $order->items()->create($itemData);
+            }
+
+            if ($xenditSecretKey) {
+                $frontendUrl = rtrim((string) config('services.xendit.frontend_url', 'http://localhost:5173'), '/');
+
+                $response = Http::withBasicAuth($xenditSecretKey, '')
+                    ->post('https://api.xendit.co/v2/invoices', [
+                        'external_id' => $order->order_number,
+                        'amount' => (int) $order->total_amount,
+                        'description' => "Pembayaran Order {$order->order_number} - MiniShop",
+                        'currency' => 'IDR',
+                        'success_redirect_url' => "{$frontendUrl}/order-success?order_id={$order->id}",
+                        'failure_redirect_url' => "{$frontendUrl}/cart",
+                    ]);
+
+                if ($response->failed()) {
+                    throw ValidationException::withMessages([
+                        'payment' => ['Gagal membuat invoice Xendit: ' . ($response->json('message') ?? 'Server error')],
+                    ]);
+                }
+
+                $invoice = $response->json();
+                $order->update([
+                    'xendit_invoice_id' => $invoice['id'] ?? null,
+                    'xendit_invoice_url' => $invoice['invoice_url'] ?? null,
+                ]);
             }
 
             return $order->load('items.product');
